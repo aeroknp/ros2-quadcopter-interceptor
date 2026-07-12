@@ -1,0 +1,220 @@
+<?xml version="1.0"?>
+
+<sdf version="1.10">
+
+    <model name="fawkes">
+
+        <link name="base_link">
+
+            <!-- ================= BODY ================= -->
+
+            <visual name="body">
+                <geometry>
+                    <box>
+                        <size>0.10 0.10 0.04</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>0.2 0.2 0.2 1</ambient>
+                    <diffuse>0.2 0.2 0.2 1</diffuse>
+                </material>
+            </visual>
+
+            <!-- ================= ARMS ================= -->
+
+            <visual name="front_arm">
+                <pose>0 0.10 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.02 0.20 0.02</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>1 0 0 1</ambient>
+                    <diffuse>1 0 0 1</diffuse>
+                </material>
+            </visual>
+
+            <visual name="rear_arm">
+                <pose>0 -0.10 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.02 0.20 0.02</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>0 0 1 1</ambient>
+                    <diffuse>0 0 1 1</diffuse>
+                </material>
+            </visual>
+
+            <visual name="right_arm">
+                <pose>0.10 0 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.20 0.02 0.02</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>0 1 0 1</ambient>
+                    <diffuse>0 1 0 1</diffuse>
+                </material>
+            </visual>
+
+            <visual name="left_arm">
+                <pose>-0.10 0 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.20 0.02 0.02</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>1 1 0 1</ambient>
+                    <diffuse>1 1 0 1</diffuse>
+                </material>
+            </visual>
+
+            <!-- ================= MOTORS ================= -->
+
+            <visual name="motor_front">
+                <pose>0 0.20 0.02 0 0 0</pose>
+                <geometry>
+                    <cylinder>
+                        <radius>0.02</radius>
+                        <length>0.02</length>
+                    </cylinder>
+                </geometry>
+                <material>
+                    <ambient>1 0 0 1</ambient>
+                    <diffuse>1 0 0 1</diffuse>
+                </material>
+            </visual>
+
+            <visual name="motor_right">
+                <pose>0.20 0 0.02 0 0 0</pose>
+                <geometry>
+                    <cylinder>
+                        <radius>0.02</radius>
+                        <length>0.02</length>
+                    </cylinder>
+                </geometry>
+                <material>
+                    <ambient>0 1 0 1</ambient>
+                    <diffuse>0 1 0 1</diffuse>
+                </material>
+            </visual>
+
+            <visual name="motor_rear">
+                <pose>0 -0.20 0.02 0 0 0</pose>
+                <geometry>
+                    <cylinder>
+                        <radius>0.02</radius>
+                        <length>0.02</length>
+                    </cylinder>
+                </geometry>
+                <material>
+                    <ambient>0 0 1 1</ambient>
+                    <diffuse>0 0 1 1</diffuse>
+                </material>
+            </visual>
+
+            <visual name="motor_left">
+                <pose>-0.20 0 0.02 0 0 0</pose>
+                <geometry>
+                    <cylinder>
+                        <radius>0.02</radius>
+                        <length>0.02</length>
+                    </cylinder>
+                </geometry>
+                <material>
+                    <ambient>1 1 0 1</ambient>
+                    <diffuse>1 1 0 1</diffuse>
+                </material>
+            </visual>
+
+            <!-- ================= FRONT MARKER ================= -->
+
+            <visual name="front_marker">
+                <pose>0 0.24 0.03 0 0 0</pose>
+                <geometry>
+                    <sphere>
+                        <radius>0.015</radius>
+                    </sphere>
+                </geometry>
+                <material>
+                    <ambient>1 0 0 1</ambient>
+                    <diffuse>1 0 0 1</diffuse>
+                </material>
+            </visual>
+
+            <!-- ================= Sensors ================= -->
+
+            <sensor name="imuSensor" type="imu">
+                <pose>0 0 0 0 0 0</pose>
+                <always_on>true</always_on>
+                <update_rate>200</update_rate>
+
+                <visualize>true</visualize>
+                <topic>imu</topic>
+                <imu/>
+            </sensor>
+
+            <sensor name="gpsSensor" type="navsat">
+                <pose>0 0 0 0 0 0</pose>
+                <always_on>true</always_on>
+                <update_rate>10</update_rate>
+
+                <topic>gps</topic>
+                <navsat/>
+            </sensor>
+
+            <!-- ================= Collision ================= -->
+
+            <collision name="collision">
+                <geometry>
+                    <box>
+                        <size>0.40 0.40 0.06</size>
+                    </box>
+                </geometry>
+            </collision>
+
+            <!-- ================= Inertia ================= -->
+
+            <inertial>
+                <mass>2.0</mass>
+
+                <inertia>
+                    <ixx>0.04</ixx>
+                    <iyy>0.04</iyy>
+                    <izz>0.02</izz>
+
+                    <ixy>0</ixy>
+                    <ixz>0</ixz>
+                    <iyz>0</iyz>
+                </inertia>
+            </inertial>
+
+        </link>
+
+        <plugin
+            filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+
+            <odom_frame>odom</odom_frame>
+            <robot_base_frame>base_link</robot_base_frame>
+            <dimensions>3</dimensions>
+            <odom_topic>/fawkes/odometry</odom_topic>
+        </plugin>
+
+        <plugin
+            filename="libfawkes_motor_plugin.so"
+            name="fawkes::MotorPlugin">
+            <topic>/fawkes/motor_rpm</topic>
+            <arm_length>0.20</arm_length>
+            <kf>2.5e-7</kf>
+            <km>5e-9</km>
+        </plugin>
+
+    </model>
+
+</sdf>

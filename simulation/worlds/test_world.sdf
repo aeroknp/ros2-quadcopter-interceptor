@@ -1,0 +1,129 @@
+<?xml version="1.0"?>
+
+<sdf version="1.10">
+
+  <world name="test_world">
+
+    <!-- Physics -->
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics"/>
+
+    <!-- User commands (spawn, delete, etc.) -->
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands"/>
+
+    <!-- Scene broadcaster -->
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster"/>
+
+    <!-- Sensors -->
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors"/>
+
+    <plugin
+      filename="gz-sim-imu-system"
+      name="gz::sim::systems::Imu"/>
+
+    <plugin
+      filename="gz-sim-navsat-system"
+      name="gz::sim::systems::NavSat"/>
+
+    <!-- Ground -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="ground_link">
+
+          <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          </collision>
+
+          <visual name="visual">
+            <geometry>
+              <plane>
+                <normal>0 0 1</normal>
+                <size>100 100</size>
+              </plane>
+            </geometry>
+            <material>
+              <ambient>0.35 0.35 0.35 1</ambient>
+              <diffuse>0.45 0.45 0.45 1</diffuse>
+              <specular>0.05 0.05 0.05 1</specular>
+            </material>
+          </visual>
+      
+       </link>
+    </model>
+
+    <!-- SUN -->   
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Spwan Fawkes -->
+    <include>
+      <uri>model://fawkes</uri>
+      <pose>0 0 0.1 0 0 -1.5707963</pose>
+    </include> 
+    
+    <!-- Target Marker -->
+    <model name="target_marker">
+      <static>true</static>
+      <pose>0 0 2 0 0 0</pose>   <link name="target_link">
+        <visual name="target_visual">
+          <geometry>
+            <box>
+              <size>0.10 0.10 0.10</size>
+            </box>
+          </geometry>
+
+          <material>
+            <ambient>1.0 0.0 0.0 0.25</ambient>
+            <diffuse>1.0 0.0 0.0 0.25</diffuse>
+            <specular>0.1 0.1 0.1 0.25</specular>
+            <emissive>0.2 0.0 0.0 0.15</emissive>
+          </material>
+
+          <transparency>0.6</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+
+
+    <spherical_coordinates>
+        <surface_model>EARTH_WGS84</surface_model>
+
+        <latitude_deg>8.5241</latitude_deg>
+        <longitude_deg>76.9366</longitude_deg>
+
+        <elevation>0</elevation>
+
+        <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+
+  </world>
+
+</sdf>
