@@ -5,7 +5,7 @@
   <description>Gazebo simulation plugins for Fawkes</description>
 
   <maintainer email="kyrathod.knp@gmail.com">aeroknp</maintainer>
-  <license>Apache-2.0</license>
+  <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
