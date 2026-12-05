@@ -6,10 +6,10 @@ class Cascade{
 
     private:
 
-        Vector3 kpOuter_{0.12,0.12,0.12};
-        Vector3 kpInner_{2.0,2.0,2.0};
+        Vector3 kpOuter_{2.0,2.0,2.0};
+        Vector3 kpInner_{0.2,0.2,0.2};
         Vector3 kdInner_{0.01,0.01,0.01};
-        Vector3 kiInner_{0.02,0.02,0.02};
+        Vector3 kiInner_{0.1,0.1,0.1};
         Vector3 prevError_{0.0,0.0,0.0};
         Vector3 errorIntegral_{0.0,0.0,0.0};
         Vector3 maxI{0.1,0.1,0.1};

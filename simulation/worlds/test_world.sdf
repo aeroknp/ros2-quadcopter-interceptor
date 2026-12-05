@@ -31,6 +31,10 @@
     <plugin
       filename="gz-sim-navsat-system"
       name="gz::sim::systems::NavSat"/>
+    
+    <plugin 
+      filename="gz-sim-apply-link-wrench-system" 
+      name="gz::sim::systems::ApplyLinkWrench"/>
 
     <!-- Ground -->
     <model name="ground_plane">
@@ -81,10 +85,33 @@
       <direction>-0.5 0.1 -0.9</direction>
     </light>
 
+    <!-- Global Axes -->
+    <model name="world_axes">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="axes_link">
+        <visual name="x_axis">
+          <pose>0.5 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.02</radius><length>1.0</length></cylinder></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+        <visual name="y_axis">
+          <pose>0 0.5 0 1.5708 0 0</pose>
+          <geometry><cylinder><radius>0.02</radius><length>1.0</length></cylinder></geometry>
+          <material><ambient>0 1 0 1</ambient><diffuse>0 1 0 1</diffuse></material>
+        </visual>
+        <visual name="z_axis">
+          <pose>0 0 0.5 0 0 0</pose>
+          <geometry><cylinder><radius>0.02</radius><length>1.0</length></cylinder></geometry>
+          <material><ambient>0 0 1 1</ambient><diffuse>0 0 1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
     <!-- Spwan Fawkes -->
     <include>
       <uri>model://fawkes</uri>
-      <pose>0 0 0.1 0 0 -1.5707963</pose>
+      <pose>0 0 0.1 0 0 0</pose>
     </include> 
     
     <!-- Target Marker -->

@@ -5,12 +5,13 @@ using namespace std::chrono_literals;
 
 TargetPublisher::TargetPublisher() : Node("target_publisher"){
     
-    this->declare_parameter<double>("x", 0.0);
+    // Initial states loaded from parameters
+    this->declare_parameter<double>("x", 10.0); // Offset X so it oscillates
     this->declare_parameter<double>("y", 0.0);
-    this->declare_parameter<double>("z", 0.0);
+    this->declare_parameter<double>("z", 5.0);
 
     this->declare_parameter<double>("vx", 0.0);
-    this->declare_parameter<double>("vy", 0.0);
+    this->declare_parameter<double>("vy", 0.0); // Give it vy so it orbits
     this->declare_parameter<double>("vz", 0.0);
 
     this->declare_parameter<double>("publish_rate", 20.0);
@@ -25,50 +26,94 @@ TargetPublisher::TargetPublisher() : Node("target_publisher"){
 
     publishRate_ = this->get_parameter("publish_rate").as_double();
 
+    // Initialize time for integration
+    prevTime_ = this->now();
+
     targetPub_ = this->create_publisher<fawkes_msgs::msg::TargetState>(
         "/target_state",
         10
     );
 
-    visualPub_ = this->create_publisher<geometry_msgs::msg::Pose>(
-        "/model/target_marker/pose",
-        10
+    poseClient_ = this->create_client<ros_gz_interfaces::srv::SetEntityPose>(
+        "/world/test_world/set_pose"
     );
 
     auto period = std::chrono::duration<double>(1.0 / publishRate_);
     timer_ = this->create_wall_timer(
-        std::chrono::duration_cast<std::chrono::milliseconds>(period),
+        std::chrono::duration_cast<std::chrono::nanoseconds>(period),
         std::bind(&TargetPublisher::publishTarget, this)
     );
 }
 
-void TargetPublisher::publishTarget()
-{
-    fawkes_msgs::msg::TargetState targetMsg;
-    geometry_msgs::msg::Pose visualMsg;
-
-    // Fetch the values fresh on every single cycle!
-    double current_x = this->get_parameter("x").as_double();
-    double current_y = this->get_parameter("y").as_double();
-    double current_z = this->get_parameter("z").as_double();
+void TargetPublisher::publishTarget(){
     
-    double current_vx = this->get_parameter("vx").as_double();
-    double current_vy = this->get_parameter("vy").as_double();
-    double current_vz = this->get_parameter("vz").as_double();
+    // 1. Calculate real dynamic dt
+    rclcpp::Time currentTime = this->now();
 
-    // Pack Internal Brains Message
-    targetMsg.x = current_x;
-    targetMsg.y = current_y;
-    targetMsg.z = current_z;
-    targetMsg.vx = current_vx;
-    targetMsg.vy = current_vy;
-    targetMsg.vz = current_vz;
+    // 1. First-Run Safety Catch
+    if (firstRun_) {
+        prevTime_ = currentTime;
+        firstRun_ = false;
+        return; // Skip the math on the first tick so dt doesn't explode
+    }
+
+    // 2. Calculate real dynamic dt
+    double dt = (currentTime - prevTime_).seconds();
+    
+    // Safety clamp for dt in case simulation pauses
+    if(dt > 0.1 || dt <= 0.0){
+        dt = 1.0 / publishRate_;
+    }
+    prevTime_ = currentTime;
+
+    // 2. The Target Derivatives Math
+    double omega = 0.2;
+
+    double dxdt = vx_;
+    double dydt = vy_;
+    double dzdt = vz_;
+
+    // double dvxdt = 0.0;
+    // double dvydt = 0.0;
+    // double dvzdt = 0.0; 
+
+    double dvxdt = -(omega * omega) * x_;
+    // double dvydt = -(omega * omega) * y_;
+    double dvydt = 0.0;
+    double dvzdt = 0.0; 
+    // double dvzdt = -(omega * omega) * (z_ - 10.0); // Uncomment for Z-axis oscillation
+
+    // 3. Forward Euler Integration
+    x_ += dxdt * dt;
+    y_ += dydt * dt;
+    z_ += dzdt * dt;
+
+    vx_ += dvxdt * dt;
+    vy_ += dvydt * dt;
+    vz_ += dvzdt * dt;
+
+    // 4. Pack Internal Brains Message
+    fawkes_msgs::msg::TargetState targetMsg;
+    targetMsg.x = x_;
+    targetMsg.y = y_;
+    targetMsg.z = z_;
+    targetMsg.vx = vx_;
+    targetMsg.vy = vy_;
+    targetMsg.vz = vz_;
     targetPub_->publish(targetMsg);
 
-    // Pack Gazebo Visual Message
-    visualMsg.position.x = current_x;
-    visualMsg.position.y = current_y;
-    visualMsg.position.z = current_z;
-    visualMsg.orientation.w = 1.0; // Keep orientation stable
-    visualPub_->publish(visualMsg);
+    // 5. Pack Gazebo Set-Pose Request
+    if (poseClient_->service_is_ready())
+    {
+        auto request = std::make_shared<ros_gz_interfaces::srv::SetEntityPose::Request>();
+        request->entity.name = "target_marker";
+        request->entity.type = ros_gz_interfaces::msg::Entity::MODEL;
+
+        request->pose.position.x = x_;
+        request->pose.position.y = y_;
+        request->pose.position.z = z_;
+        request->pose.orientation.w = 1.0; 
+
+        poseClient_->async_send_request(request);
+    }
 }

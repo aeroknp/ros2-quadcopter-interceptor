@@ -108,10 +108,6 @@ fawkes_msgs::msg::VehicleState Estimator::estimate(const nav_msgs::msg::Odometry
     state.y = odom.pose.pose.position.y;
     state.z = odom.pose.pose.position.z;
 
-    state.vx=odom.twist.twist.linear.x;
-    state.vy=odom.twist.twist.linear.y;
-    state.vz=odom.twist.twist.linear.z;
-
     Vector3 eulerAngles = quaternionToEuler(
         odom.pose.pose.orientation.w,
         odom.pose.pose.orientation.x,
@@ -126,6 +122,19 @@ fawkes_msgs::msg::VehicleState Estimator::estimate(const nav_msgs::msg::Odometry
     state.p = odom.twist.twist.angular.x;
     state.q = odom.twist.twist.angular.y;
     state.r = odom.twist.twist.angular.z;
+
+    Vector3 veloBody;
+
+    veloBody[0]=odom.twist.twist.linear.x;
+    veloBody[1]=odom.twist.twist.linear.y;
+    veloBody[2]=odom.twist.twist.linear.z;
+
+    Vector3 veloGlobal = bodyToGlobal(state.phi,state.theta,state.psi)*veloBody;
+    // Vector3 veloGlobal = veloBody;
+
+    state.vx=veloGlobal[0];
+    state.vy=veloGlobal[1];
+    state.vz=veloGlobal[2];
 
     return state;
 }

@@ -1,4 +1,5 @@
 #include "fawkes_guidance/guidance.hpp"
+#include <algorithm>
 #include <cmath>
 
 Guidance::Guidance()
@@ -115,6 +116,7 @@ fawkes_msgs::msg::GuidanceCommand Guidance::computeCommand(const fawkes_msgs::ms
         case GuidanceMode::IDLE:
             return idleGuidance(state,target);
     }
+    return fawkes_msgs::msg::GuidanceCommand();
 }
 
 fawkes_msgs::msg::GuidanceCommand Guidance::idleGuidance(
@@ -178,12 +180,17 @@ fawkes_msgs::msg::GuidanceCommand Guidance::purePursuitGuidance(
     const fawkes_msgs::msg::VehicleState& state,
     const fawkes_msgs::msg::TargetState& target
 ){
+    
+    Vector3 rT(target.x,target.y,target.z);
+    Vector3 rM(state.x,state.y,state.z);       
+
+    Vector3 rTMhat = (rT - rM).normalise();
 
     fawkes_msgs::msg::GuidanceCommand cmd;
 
-    cmd.ax=0.0;
-    cmd.ay=0.0;
-    cmd.az=0.0;
+    cmd.ax= purePursuitGain_*rTMhat[0];
+    cmd.ay= purePursuitGain_*rTMhat[1];
+    cmd.az= purePursuitGain_*rTMhat[2];
 
     return cmd;
 }
@@ -193,11 +200,42 @@ fawkes_msgs::msg::GuidanceCommand Guidance::propNavGuidance(
     const fawkes_msgs::msg::TargetState& target
 ){
 
+    Vector3 rT(target.x,target.y,target.z);
+    Vector3 vT(target.vx,target.vy,target.vz);
+    Vector3 rM(state.x,state.y,state.z);
+    Vector3 vM(state.vx,state.vy,state.vz);
+
+    Vector3 rTM = rT - rM;
+    Vector3 vTM = vT - vM;
+
+    Vector3 LOS(atan2(rTM[1],rTM[0]),atan2(rTM[2],rTM[0]),atan2(rTM[2],rTM[1]));
+
+    // Getting lamda dot xy, xz and yz in this order
+    Vector3 LOSDot(
+        ((rTM[0]*vTM[1]-rTM[1]*vTM[0])/std::max(rTM[0]*rTM[0]+rTM[1]*rTM[1],denMin)),
+        ((rTM[0]*vTM[2]-rTM[2]*vTM[0])/std::max(rTM[0]*rTM[0]+rTM[2]*rTM[2],denMin)),
+        ((rTM[1]*vTM[2]-rTM[2]*vTM[1])/std::max(rTM[1]*rTM[1]+rTM[2]*rTM[2],denMin))
+    );
+
+    // Getting the closing velocity in xy, xz and yz planes
+    Vector3 vC(
+        (-(rTM[0]*vTM[0]+rTM[1]*vTM[1])/std::max(std::sqrt(rTM[0]*rTM[0]+rTM[1]*rTM[1]),denMin)),
+        (-(rTM[0]*vTM[0]+rTM[2]*vTM[2])/std::max(std::sqrt(rTM[0]*rTM[0]+rTM[2]*rTM[2]),denMin)),
+        (-(rTM[1]*vTM[1]+rTM[2]*vTM[2])/std::max(std::sqrt(rTM[1]*rTM[1]+rTM[2]*rTM[2]),denMin))
+    );
+
+    // Getting the command accelerations for xy, xz and yz planes
+    Vector3 nC(
+        propNavGain_*vC[0]*LOSDot[0],
+        propNavGain_*vC[1]*LOSDot[1],
+        propNavGain_*vC[2]*LOSDot[2]
+    );
+
     fawkes_msgs::msg::GuidanceCommand cmd;
 
-    cmd.ax=0.0;
-    cmd.ay=0.0;
-    cmd.az=0.0;
+    cmd.ax= - nC[0]*sin(LOS[0]) - nC[1]*sin(LOS[1]);
+    cmd.ay= nC[0]*cos(LOS[0]) - nC[2]*sin(LOS[2]);
+    cmd.az= nC[1]*cos(LOS[1]) + nC[2]*cos(LOS[2]);
 
     return cmd;
 }

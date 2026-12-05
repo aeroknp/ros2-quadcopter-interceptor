@@ -11,6 +11,7 @@
 #include <gz/math/Vector3.hh>
 #include <gz/math/Pose3.hh>
 #include <gz/math/Quaternion.hh>
+#include <gz/sim/Util.hh> // Crucial for worldPose
 
 namespace fawkes
 {
@@ -121,13 +122,6 @@ void MotorPlugin::PreUpdate(
         return;
     }
 
-    auto poseComp = _ecm.Component<gz::sim::components::Pose>(baseLink_);
-
-    if (!poseComp)
-    {
-        return;
-    }
-
     const double Ff = kf_ * frontRPM_ * frontRPM_;
     const double Fr = kf_ * rightRPM_ * rightRPM_;
     const double Fb = kf_ * backRPM_  * backRPM_;
@@ -148,8 +142,10 @@ void MotorPlugin::PreUpdate(
     gz::math::Vector3d forceBody(0.0, 0.0, thrust);
     gz::math::Vector3d torqueBody(tauX, tauY, tauZ);
 
-    const gz::math::Pose3d &pose = poseComp->Data();
-    const gz::math::Quaterniond qWorldBody = pose.Rot();
+    // --- Extrating True World Pose ---
+    gz::math::Pose3d worldPose = gz::sim::worldPose(baseLink_, _ecm);
+    const gz::math::Quaterniond qWorldBody = worldPose.Rot();
+    // ---------------------------------
 
     gz::math::Vector3d forceWorld  = qWorldBody.RotateVector(forceBody);
     gz::math::Vector3d torqueWorld = qWorldBody.RotateVector(torqueBody);

@@ -10,6 +10,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(fawkes_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(ros_gz_interfaces REQUIRED)
 
 add_executable(target_publisher
   src/target_publisher.cpp
@@ -26,6 +27,7 @@ ament_target_dependencies(target_publisher
   rclcpp
   fawkes_msgs
   geometry_msgs
+  ros_gz_interfaces
 )
 
 install(

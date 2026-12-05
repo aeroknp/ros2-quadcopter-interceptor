@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "fawkes_common/constants.hpp"
 #include "fawkes_common/vector3.hpp"
 #include "fawkes_msgs/msg/vehicle_state.hpp"
 #include "fawkes_msgs/msg/target_state.hpp"
@@ -30,11 +31,11 @@ class Guidance{
         double hoverKp_{1.0};
         double hoverKd_{0.8};
 
-        double liftoffAccel_{2.0};
-        double liftoffAlt_{1.0};
+        double liftoffAccel_{0.1};
+        double liftoffAlt_{0.5};
 
         double purePursuitGain_{2.0};
-        double propNavGain_{3.0};
+        double propNavGain_{10.0};
 
         double chaseSwitchCosTheta_{0.5};
         double chaseSwitchSpeed_{5.0};

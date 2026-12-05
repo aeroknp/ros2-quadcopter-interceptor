@@ -15,7 +15,7 @@
                     </box>
                 </geometry>
                 <material>
-                    <ambient>0.2 0.2 0.2 1</ambient>
+                    <ambient>0.2 0.2 0.2 1</ambient>    
                     <diffuse>0.2 0.2 0.2 1</diffuse>
                 </material>
             </visual>
@@ -30,7 +30,7 @@
                     </box>
                 </geometry>
                 <material>
-                    <ambient>1 0 0 1</ambient>
+                    <ambient>1 0 0 1</ambient> <! RED >
                     <diffuse>1 0 0 1</diffuse>
                 </material>
             </visual>
@@ -43,7 +43,7 @@
                     </box>
                 </geometry>
                 <material>
-                    <ambient>0 0 1 1</ambient>
+                    <ambient>0 0 1 1</ambient> <! BLUE >
                     <diffuse>0 0 1 1</diffuse>
                 </material>
             </visual>
@@ -56,7 +56,7 @@
                     </box>
                 </geometry>
                 <material>
-                    <ambient>0 1 0 1</ambient>
+                    <ambient>0 1 0 1</ambient> <! GREEN >
                     <diffuse>0 1 0 1</diffuse>
                 </material>
             </visual>
@@ -69,7 +69,7 @@
                     </box>
                 </geometry>
                 <material>
-                    <ambient>1 1 0 1</ambient>
+                    <ambient>1 1 0 1</ambient> <! YELLOW >
                     <diffuse>1 1 0 1</diffuse>
                 </material>
             </visual>

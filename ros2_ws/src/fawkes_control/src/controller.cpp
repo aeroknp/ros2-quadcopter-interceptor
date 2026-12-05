@@ -11,12 +11,14 @@ fawkes_msgs::msg::MotorCommand Controller::controllerOutput(const fawkes_msgs::m
     Vector3 aNetWorld = guidanceCmd + gravityCompensation() + dragCompensation(state);
 
     Vector3 aNetBody = globalToBody(state.phi,state.theta,state.psi)*aNetWorld;
+    Vector3 aNetBodyNormalised = aNetBody.normalise();
 
     double aNetMag = aNetBody.magnitude();
 
-    Vector3 errorVec(-aNetBody[1],aNetBody[0],0.0);
+    Vector3 errorVec(-aNetBodyNormalised[1],aNetBodyNormalised[0],0.0);
 
     double thrust = aNetMag*mass_;
+    // double thrust = 0.0;
     Vector3 Torque = cascade_.runCascade(errorVec,state,dt);
 
     fawkes_msgs::msg::MotorCommand motorRPMs;

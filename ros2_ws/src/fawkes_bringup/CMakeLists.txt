@@ -13,9 +13,13 @@ install(
 )
 
 install(
-  DIRECTORY scripts
+  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../../simulation/worlds
   DESTINATION share/${PROJECT_NAME}
-  USE_SOURCE_PERMISSIONS
+)
+
+install(
+  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../../simulation/models
+  DESTINATION share/${PROJECT_NAME}
 )
 
 ament_package()

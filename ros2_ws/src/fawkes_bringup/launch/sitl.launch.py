@@ -1,10 +1,19 @@
+
+import os
+
 from launch import LaunchDescription
 from launch.actions import ExecuteProcess, DeclareLaunchArgument, SetEnvironmentVariable
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
+from ament_index_python.packages import (
+    get_package_share_directory,
+    get_package_prefix
+)
+
 
 def generate_launch_description():
+
     mission = LaunchConfiguration("mission")
     target_x = LaunchConfiguration("target_x")
     target_y = LaunchConfiguration("target_y")
@@ -13,19 +22,38 @@ def generate_launch_description():
     target_vy = LaunchConfiguration("target_vy")
     target_vz = LaunchConfiguration("target_vz")
 
-    world_path = "/home/kathan/Fawkes/simulation/worlds/test_world.sdf"
-    model_path = "/home/kathan/Fawkes/simulation/models"
-    plugin_path = "/home/kathan/Fawkes/ros2_ws/install/fawkes_sim/lib"
+    # -------------------------
+    # Resolve package paths
+    # -------------------------
+    bringup_share = get_package_share_directory("fawkes_bringup")
+    sim_prefix = get_package_prefix("fawkes_sim")
+
+    world_path = os.path.join(
+        bringup_share,
+        "worlds",
+        "test_world.sdf"
+    )
+
+    model_path = os.path.join(
+        bringup_share,
+        "models"
+    )
+
+    plugin_path = os.path.join(
+        sim_prefix,
+        "lib"
+    )
 
     return LaunchDescription([
+
         # -------------------------
         # Launch arguments
         # -------------------------
-        DeclareLaunchArgument("mission", default_value="hover"),
+        DeclareLaunchArgument("mission", default_value="chase"),
         DeclareLaunchArgument("target_x", default_value="0.0"),
-        DeclareLaunchArgument("target_y", default_value="0.0"),
+        DeclareLaunchArgument("target_y", default_value="3.0"),
         DeclareLaunchArgument("target_z", default_value="2.0"),
-        DeclareLaunchArgument("target_vx", default_value="0.0"),
+        DeclareLaunchArgument("target_vx", default_value="1.0"),
         DeclareLaunchArgument("target_vy", default_value="0.0"),
         DeclareLaunchArgument("target_vz", default_value="0.0"),
 
@@ -62,7 +90,7 @@ def generate_launch_description():
                 "/fawkes/odometry@nav_msgs/msg/Odometry@gz.msgs.Odometry",
                 "/imu@sensor_msgs/msg/Imu@gz.msgs.IMU",
                 "/gps@sensor_msgs/msg/NavSatFix@gz.msgs.NavSat",
-                "/model/target_marker/set_pose@geometry_msgs/msg/Pose]gz.msgs.Pose",
+                "/world/test_world/set_pose@ros_gz_interfaces/srv/SetEntityPose",
             ]
         ),
 
@@ -116,4 +144,5 @@ def generate_launch_description():
             name="controller_node",
             output="screen"
         ),
+
     ])
